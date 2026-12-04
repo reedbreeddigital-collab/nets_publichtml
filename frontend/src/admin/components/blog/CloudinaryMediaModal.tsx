@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { cloudinaryService, CloudinaryResource } from '../../../services/cloudinaryService'
+import { CLOUDINARY_CLOUD_NAME } from '../../../config/assets'
 
 interface CloudinaryMediaModalProps {
   isOpen: boolean
@@ -177,7 +178,7 @@ export function CloudinaryMediaModal({
             <div>
               <div style={{ fontSize: '15px', fontWeight: 700, color: '#0F172A' }}>{title}</div>
               <div style={{ fontSize: '11.5px', color: '#64748B' }}>
-                Cloudinary Cloud: <strong style={{ color: '#4338CA' }}>wnmabxiy</strong> (auto CDN &amp; optimization)
+                Cloudinary Cloud: <strong style={{ color: '#4338CA' }}>{CLOUDINARY_CLOUD_NAME}</strong> (auto CDN &amp; optimization)
               </div>
             </div>
           </div>
@@ -512,7 +513,7 @@ export function CloudinaryMediaModal({
                 </label>
                 <input
                   type="text"
-                  placeholder="https://images.unsplash.com/... or https://res.cloudinary.com/..."
+                  placeholder={`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/...`}
                   value={manualUrl}
                   onChange={e => setManualUrl(e.target.value)}
                   style={{
@@ -553,7 +554,7 @@ export function CloudinaryMediaModal({
           }}
         >
           <a
-            href="https://console.cloudinary.com/console/c-wnmabxiy"
+            href={`https://console.cloudinary.com/console/c-${CLOUDINARY_CLOUD_NAME}`}
             target="_blank"
             rel="noopener noreferrer"
             style={{

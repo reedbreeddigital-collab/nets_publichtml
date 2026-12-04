@@ -582,22 +582,19 @@ func (h *BlogHandler) UploadImage(w http.ResponseWriter, r *http.Request) {
 	timestamp := strconv.FormatInt(time.Now().Unix(), 10)
 	folder := "nets_blog"
 
-	// Sign: folder=nets_blog&timestamp=<ts><apiSecret>
-	signature := h.signCloudinary(fmt.Sprintf("folder=%s&timestamp=%s%s", folder, timestamp, apiSecret))
-
-	body := &bytes.Buffer{}
-	writer := multipart.NewWriter(body)
-	_ = writer.WriteField("api_key", apiKey)
-	_ = writer.WriteField("timestamp", timestamp)
-	_ = writer.WriteField("folder", folder)
-	_ = writer.WriteField("signature", signature)
-
 	contentType := r.Header.Get("Content-Type")
+	var uploadFile io.ReadCloser
+	var uploadFilename string
+	var jsonFileValue string
+
 	if strings.Contains(contentType, "multipart/form-data") {
 		err := r.ParseMultipartForm(32 << 20)
 		if err != nil {
 			response.Error(w, http.StatusBadRequest, "Failed to parse form: "+err.Error())
 			return
+		}
+		if reqFolder := strings.TrimSpace(r.FormValue("folder")); reqFolder != "" {
+			folder = strings.Trim(reqFolder, "/")
 		}
 		file, header, err := r.FormFile("file")
 		if err != nil {
@@ -608,25 +605,45 @@ func (h *BlogHandler) UploadImage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		defer file.Close()
-
-		part, err := writer.CreateFormFile("file", header.Filename)
-		if err != nil {
-			response.Error(w, http.StatusInternalServerError, "Failed to create form file: "+err.Error())
-			return
-		}
-		if _, err = io.Copy(part, file); err != nil {
-			response.Error(w, http.StatusInternalServerError, "Failed to copy file data: "+err.Error())
-			return
-		}
+		uploadFile = file
+		uploadFilename = header.Filename
 	} else {
 		var jsonBody struct {
-			File string `json:"file"`
+			File   string `json:"file"`
+			Folder string `json:"folder"`
 		}
 		if err := json.NewDecoder(r.Body).Decode(&jsonBody); err != nil || jsonBody.File == "" {
 			response.Error(w, http.StatusBadRequest, "Expected multipart/form-data with 'file' or JSON with 'file' string")
 			return
 		}
-		_ = writer.WriteField("file", jsonBody.File)
+		if reqFolder := strings.TrimSpace(jsonBody.Folder); reqFolder != "" {
+			folder = strings.Trim(reqFolder, "/")
+		}
+		jsonFileValue = jsonBody.File
+	}
+
+	// Sign: folder=<folder>&timestamp=<ts><apiSecret>
+	signature := h.signCloudinary(fmt.Sprintf("folder=%s&timestamp=%s%s", folder, timestamp, apiSecret))
+
+	body := &bytes.Buffer{}
+	writer := multipart.NewWriter(body)
+	_ = writer.WriteField("api_key", apiKey)
+	_ = writer.WriteField("timestamp", timestamp)
+	_ = writer.WriteField("folder", folder)
+	_ = writer.WriteField("signature", signature)
+
+	if uploadFile != nil {
+		part, err := writer.CreateFormFile("file", uploadFilename)
+		if err != nil {
+			response.Error(w, http.StatusInternalServerError, "Failed to create form file: "+err.Error())
+			return
+		}
+		if _, err = io.Copy(part, uploadFile); err != nil {
+			response.Error(w, http.StatusInternalServerError, "Failed to copy file data: "+err.Error())
+			return
+		}
+	} else {
+		_ = writer.WriteField("file", jsonFileValue)
 	}
 
 	if err := writer.Close(); err != nil {
@@ -687,7 +704,7 @@ func (h *BlogHandler) GetImages(w http.ResponseWriter, r *http.Request) {
 	apiKey := h.cfg.CloudinaryKey
 	apiSecret := h.cfg.CloudinarySecret
 
-	adminURL := fmt.Sprintf("https://api.cloudinary.com/v1_1/%s/resources/image?max_results=60", cloudName)
+	adminURL := fmt.Sprintf("https://api.cloudinary.com/v1_1/%s/resources/image?max_results=100", cloudName)
 	req, err := http.NewRequest(http.MethodGet, adminURL, nil)
 	if err != nil {
 		response.Error(w, http.StatusInternalServerError, "Failed to create request: "+err.Error())
@@ -717,9 +734,18 @@ func (h *BlogHandler) GetImages(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	filtered := make([]map[string]interface{}, 0, len(cldResult.Resources))
+	for _, res := range cldResult.Resources {
+		pubID, _ := res["public_id"].(string)
+		if strings.HasPrefix(pubID, "samples/") || strings.HasPrefix(pubID, "cld-sample") || pubID == "sample" || pubID == "main-sample" {
+			continue
+		}
+		filtered = append(filtered, res)
+	}
+
 	response.JSON(w, http.StatusOK, map[string]interface{}{
 		"success":   true,
-		"resources": cldResult.Resources,
+		"resources": filtered,
 	})
 }
 

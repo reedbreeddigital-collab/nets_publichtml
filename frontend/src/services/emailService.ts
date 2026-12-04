@@ -75,7 +75,7 @@ class EmailService {
             <tr>
               <td style="padding-right: 14px; vertical-align: middle;">
                 <a href="https://neweratransports.com" target="_blank" style="text-decoration: none; display: block;">
-                  <img src="https://neweratransports.com/logo.png" alt="NETS" width="110" style="display: block; width: 110px; height: auto; border: 0;" />
+                  <img src="https://res.cloudinary.com/iqwyufpt/image/upload/v1795139999/nets_assets/branding/logo.png" alt="NETS" width="110" style="display: block; width: 110px; height: auto; border: 0;" />
                 </a>
               </td>
               <td style="vertical-align: middle; text-align: left;">
@@ -209,7 +209,7 @@ class EmailService {
             <tr>
               <td style="padding-right: 14px; vertical-align: middle;">
                 <a href="https://neweratransports.com" target="_blank" style="text-decoration: none; display: block;">
-                  <img src="https://neweratransports.com/logo.png" alt="NETS" width="110" style="display: block; width: 110px; height: auto; border: 0;" />
+                  <img src="https://res.cloudinary.com/iqwyufpt/image/upload/v1795139999/nets_assets/branding/logo.png" alt="NETS" width="110" style="display: block; width: 110px; height: auto; border: 0;" />
                 </a>
               </td>
               <td style="vertical-align: middle; text-align: left;">
@@ -335,7 +335,7 @@ class EmailService {
             <tr>
               <td style="padding-right: 14px; vertical-align: middle;">
                 <a href="https://neweratransports.com" target="_blank" style="text-decoration: none; display: block;">
-                  <img src="https://neweratransports.com/logo.png" alt="NETS" width="110" style="display: block; width: 110px; height: auto; border: 0;" />
+                  <img src="https://res.cloudinary.com/iqwyufpt/image/upload/v1795139999/nets_assets/branding/logo.png" alt="NETS" width="110" style="display: block; width: 110px; height: auto; border: 0;" />
                 </a>
               </td>
               <td style="vertical-align: middle; text-align: left;">
@@ -449,7 +449,7 @@ class EmailService {
             <tr>
               <td style="padding-right: 14px; vertical-align: middle;">
                 <a href="https://neweratransports.com" target="_blank" style="text-decoration: none; display: block;">
-                  <img src="https://neweratransports.com/logo.png" alt="NETS" width="110" style="display: block; width: 110px; height: auto; border: 0;" />
+                  <img src="https://res.cloudinary.com/iqwyufpt/image/upload/v1795139999/nets_assets/branding/logo.png" alt="NETS" width="110" style="display: block; width: 110px; height: auto; border: 0;" />
                 </a>
               </td>
               <td style="vertical-align: middle; text-align: left;">
@@ -530,7 +530,7 @@ class EmailService {
             <tr>
               <td style="padding-right: 14px; vertical-align: middle;">
                 <a href="https://neweratransports.com" target="_blank" style="text-decoration: none; display: block;">
-                  <img src="https://neweratransports.com/logo.png" alt="NETS" width="110" style="display: block; width: 110px; height: auto; border: 0;" />
+                  <img src="https://res.cloudinary.com/iqwyufpt/image/upload/v1795139999/nets_assets/branding/logo.png" alt="NETS" width="110" style="display: block; width: 110px; height: auto; border: 0;" />
                 </a>
               </td>
               <td style="vertical-align: middle; text-align: left;">

@@ -176,7 +176,7 @@ func SeedVehicles(db *gorm.DB) {
 			Category:        "Luxury",
 			Capacity:        4,
 			BestFor:         "VIP Transport · Executive Travel · Airport Pickups",
-			ImageURL:        "/vehicles/suv.png",
+			ImageURL:        "https://res.cloudinary.com/iqwyufpt/image/upload/v1795140000/nets_assets/vehicles/suv.png",
 			FeaturesJSON:    mustJSON([]string{"Leather Interior", "Air Conditioning", "Professional Driver", "Privacy Glass"}),
 			Available:       true,
 			ComfortRating:   "Ultra Luxury",
@@ -190,7 +190,7 @@ func SeedVehicles(db *gorm.DB) {
 			Category:        "Standard",
 			Capacity:        14,
 			BestFor:         "Airport Transfers · Executive Teams · Short Routes",
-			ImageURL:        "/vehicles/hiace.jpg",
+			ImageURL:        "https://res.cloudinary.com/iqwyufpt/image/upload/v1795139995/nets_assets/vehicles/hiace.jpg",
 			FeaturesJSON:    mustJSON([]string{"Air Conditioning", "Tinted Windows", "Professional Driver", "GPS Tracked"}),
 			Available:       true,
 			ComfortRating:   "Standard",
@@ -204,7 +204,7 @@ func SeedVehicles(db *gorm.DB) {
 			Category:        "Executive",
 			Capacity:        30,
 			BestFor:         "Corporate Events · School Runs · Group Travel",
-			ImageURL:        "/vehicles/coaster.jpg",
+			ImageURL:        "https://res.cloudinary.com/iqwyufpt/image/upload/v1795139996/nets_assets/vehicles/coaster.jpg",
 			FeaturesJSON:    mustJSON([]string{"Air Conditioning", "Reclining Seats", "Professional Driver", "GPS Tracked"}),
 			Available:       true,
 			ComfortRating:   "Executive",
@@ -220,20 +220,23 @@ func SeedVehicles(db *gorm.DB) {
 		var existing models.Vehicle
 		if db.Where("id = ? OR slug = ?", v.ID, v.Slug).First(&existing).Error == nil {
 			// Update existing record
-			db.Model(&existing).Updates(map[string]interface{}{
+			updates := map[string]interface{}{
 				"id":               v.ID,
 				"name":             v.Name,
 				"slug":             v.Slug,
 				"category":         v.Category,
 				"capacity":         v.Capacity,
 				"best_for":         v.BestFor,
-				"image_url":        v.ImageURL,
 				"features_json":    v.FeaturesJSON,
 				"available":        v.Available,
 				"comfort_rating":   v.ComfortRating,
 				"luggage_space":    v.LuggageSpace,
 				"air_conditioning": v.AirConditioning,
-			})
+			}
+			if !strings.Contains(existing.ImageURL, "res.cloudinary.com/iqwyufpt/") {
+				updates["image_url"] = v.ImageURL
+			}
+			db.Model(&existing).Updates(updates)
 		} else {
 			// Insert missing vehicle
 			db.Create(&v)
@@ -241,7 +244,11 @@ func SeedVehicles(db *gorm.DB) {
 	}
 
 	// Legacy image path cleanup
-	db.Model(&models.Vehicle{}).Where("image_url LIKE ?", "%suv.jpg").Update("image_url", "/vehicles/suv.png")
+	db.Model(&models.Vehicle{}).Where("image_url LIKE ?", "%suv.jpg").Update("image_url", "https://res.cloudinary.com/iqwyufpt/image/upload/v1795140000/nets_assets/vehicles/suv.png")
+	db.Model(&models.Vehicle{}).Where("image_url = ?", "/vehicles/suv.png").Update("image_url", "https://res.cloudinary.com/iqwyufpt/image/upload/v1795140000/nets_assets/vehicles/suv.png")
+	db.Model(&models.Vehicle{}).Where("image_url = ?", "/vehicles/hiace.jpg").Update("image_url", "https://res.cloudinary.com/iqwyufpt/image/upload/v1795139995/nets_assets/vehicles/hiace.jpg")
+	db.Model(&models.Vehicle{}).Where("image_url = ?", "/vehicles/coaster.jpg").Update("image_url", "https://res.cloudinary.com/iqwyufpt/image/upload/v1795139996/nets_assets/vehicles/coaster.jpg")
+	db.Model(&models.Vehicle{}).Where("image_url = ?", "/vehicles/Sedan.jpeg").Update("image_url", "https://res.cloudinary.com/iqwyufpt/image/upload/v1795139996/nets_assets/vehicles/sedan.jpg")
 	db.Model(&models.Vehicle{}).Where("image_url LIKE ?", "%/images/%").Update("image_url", gorm.Expr("REPLACE(image_url, '/images/vehicles/', '/vehicles/')"))
 
 	log.Println("🚗 Verified & synchronized vehicle catalog in PostgreSQL database.")

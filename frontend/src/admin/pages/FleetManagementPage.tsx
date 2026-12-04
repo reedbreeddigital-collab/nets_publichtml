@@ -6,6 +6,7 @@ import { Plus, Edit2, Archive, AlertTriangle, CheckCircle, Clock, X, Save } from
 import { useAdminStore, type AdminVehicle } from '../store/useAdminStore'
 import { vehicleService } from '../../services/vehicleService'
 import { adminService } from '../services/adminService'
+import { NETS_ASSETS } from '../../config/assets'
 import { Vehicle } from '../../types'
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -48,7 +49,7 @@ export function FleetManagementPage() {
       category: editForm.category || selected.category,
       capacity: editForm.capacity || selected.capacity,
       bestFor: 'Corporate & VIP Travel',
-      imageUrl: editForm.imageUrl || selected.imageUrl || '/vehicles/Sedan.jpeg',
+      imageUrl: editForm.imageUrl || selected.imageUrl || NETS_ASSETS.vehicles.sedan,
       features: selected.features || [],
       available: editForm.available ?? selected.available,
       comfortRating: '5 Stars',
@@ -218,7 +219,7 @@ export function FleetManagementPage() {
 }
 
 function AddVehicleModal({ onClose, addVehicle }: any) {
-  const [form, setForm] = useState({ name: '', registrationNumber: '', category: 'Standard', capacity: 14, pricingCategory: 'hiace', imageUrl: '/vehicles/hiace.jpg', maintenanceStatus: 'ok', available: true, visible: true, insuranceExpiry: '', features: [] as string[], slug: '' })
+  const [form, setForm] = useState({ name: '', registrationNumber: '', category: 'Standard', capacity: 14, pricingCategory: 'hiace', imageUrl: NETS_ASSETS.vehicles.hiace, maintenanceStatus: 'ok', available: true, visible: true, insuranceExpiry: '', features: [] as string[], slug: '' })
   const [isSubmitting, setIsSubmitting] = useState(false)
   
   const handleSubmit = async (e: React.FormEvent) => {

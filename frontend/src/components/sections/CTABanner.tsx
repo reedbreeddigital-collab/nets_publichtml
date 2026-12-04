@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { fadeUp, staggerContainer, staggerItem } from '@/lib/motion'
+import { NETS_ASSETS } from '@/config/assets'
 
 export function CTABanner() {
   const ref = useRef(null)
@@ -17,7 +18,7 @@ export function CTABanner() {
       {/* Background photo at low opacity */}
       <div aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
         <img
-          src="/vehicles/hiace.jpg"
+          src={NETS_ASSETS.vehicles.hiace}
           alt=""
           style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.12 }}
           loading="lazy"

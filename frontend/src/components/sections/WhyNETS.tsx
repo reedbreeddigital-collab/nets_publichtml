@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { whyNets } from '@/data/services'
 import { fadeUp, staggerContainer, staggerItem } from '@/lib/motion'
+import { NETS_ASSETS } from '@/config/assets'
 
 export function WhyNETS() {
   const ref = useRef(null)
@@ -36,7 +37,7 @@ export function WhyNETS() {
                 style={{ marginTop: '4rem', borderRadius: '2px', overflow: 'hidden', position: 'relative' }}
               >
                 <img
-                  src="/vehicles/hiace.jpg"
+                  src={NETS_ASSETS.vehicles.hiace}
                   alt="Professional corporate driver — NETS"
                   style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover' }}
                   loading="lazy"

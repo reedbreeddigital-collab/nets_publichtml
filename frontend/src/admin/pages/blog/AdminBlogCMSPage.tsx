@@ -7,6 +7,7 @@ import {
 import toast, { Toaster } from 'react-hot-toast'
 import { blogService } from '../../../services/blogService'
 import { cloudinaryService, CloudinaryResource } from '../../../services/cloudinaryService'
+import { CLOUDINARY_CLOUD_NAME } from '../../../config/assets'
 import { CloudinaryMediaModal } from '../../components/blog/CloudinaryMediaModal'
 import { BlogPost, BlogCategory, BlogTag, BlogComment, NewsletterSubscriber } from '../../../types/blog'
 
@@ -660,7 +661,7 @@ export function AdminBlogCMSPage() {
             <div className="admin-stat-card">
               <div className="admin-stat-label">Cloudinary Assets</div>
               <div className="admin-stat-value">{mediaList.length}</div>
-              <div className="admin-stat-desc">Images stored on wnmabxiy</div>
+              <div className="admin-stat-desc">Images stored on {CLOUDINARY_CLOUD_NAME}</div>
             </div>
             <div className="admin-stat-card">
               <div className="admin-stat-label" style={{ color: '#2563EB' }}>CDN Delivery</div>
@@ -669,7 +670,7 @@ export function AdminBlogCMSPage() {
             </div>
             <div className="admin-stat-card">
               <div className="admin-stat-label" style={{ color: '#16A34A' }}>Cloud Name</div>
-              <div className="admin-stat-value" style={{ color: '#16A34A', fontSize: '1.25rem' }}>wnmabxiy</div>
+              <div className="admin-stat-value" style={{ color: '#16A34A', fontSize: '1.25rem' }}>{CLOUDINARY_CLOUD_NAME}</div>
               <div className="admin-stat-desc">Folder: nets_blog</div>
             </div>
           </div>

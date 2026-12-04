@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Link, useLocation } from 'react-router-dom'
 import { useJourneyStore } from '../../store/useJourneyStore'
+import { NETS_ASSETS } from '../../config/assets'
 
 const desktopNavLinks = [
   { label: 'Book Shuttle', href: '/shuttles',  isHash: false },
@@ -69,7 +70,7 @@ export function Navigation() {
 
           {/* Logo */}
           <Link to="/" aria-label="New Era Transport Services" style={{ display: 'flex', alignItems: 'center', flexShrink: 0, transition: 'opacity 0.2s ease' }} onMouseEnter={e => e.currentTarget.style.opacity = '0.8'} onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
-            <img src="/logo-white-final.png" alt="New Era Transport Services Logo" style={{ height: 'clamp(40px, 5vw, 48px)', width: 'auto', objectFit: 'contain' }} />
+            <img src={NETS_ASSETS.branding.logoWhite} alt="New Era Transport Services Logo" style={{ height: 'clamp(40px, 5vw, 48px)', width: 'auto', objectFit: 'contain' }} />
           </Link>
 
           {/* Desktop nav */}
@@ -125,7 +126,7 @@ export function Navigation() {
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3rem', flexShrink: 0 }}>
-                <img src="/logo-white-final.png" alt="New Era Transport Services Logo" style={{ height: '40px', width: 'auto', objectFit: 'contain' }} />
+                <img src={NETS_ASSETS.branding.logoWhite} alt="New Era Transport Services Logo" style={{ height: '40px', width: 'auto', objectFit: 'contain' }} />
                 <button onClick={() => setMobileOpen(false)} aria-label="Close menu"
                   style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.7)', fontSize: '1.5rem', padding: '0.5rem' }}>✕</button>
               </div>

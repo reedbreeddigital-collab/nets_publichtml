@@ -1,4 +1,5 @@
 import { API_URL } from '../config/api'
+import { CLOUDINARY_CLOUD_NAME } from '../config/assets'
 
 export interface CloudinaryResource {
   asset_id?: string
@@ -28,7 +29,7 @@ export interface UploadResult {
 
 class CloudinaryService {
   private defaultFolder = 'nets_blog'
-  private cloudName = ''
+  private cloudName = CLOUDINARY_CLOUD_NAME
 
   /**
    * Upload an image to Cloudinary via the Go backend relay (which holds CLOUDINARY_URL in backend/.env).

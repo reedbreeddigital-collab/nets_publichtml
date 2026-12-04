@@ -1,6 +1,6 @@
 import type { Vehicle } from '@/types'
+import { NETS_ASSETS } from '@/config/assets'
 
-// Professional Unsplash photos — bus/coach/transport
 export const vehicles: Vehicle[] = [
   {
     id: 'hiace',
@@ -9,7 +9,7 @@ export const vehicles: Vehicle[] = [
     capacity: 14,
     category: 'Standard',
     bestFor: 'Airport Transfers · Executive Teams · Short Routes',
-    imageUrl: '/vehicles/hiace.jpg',
+    imageUrl: NETS_ASSETS.vehicles.hiace,
     features: ['Air Conditioning', 'Tinted Windows', 'Professional Driver', 'GPS Tracked'],
     available: true,
     editorialStory: 'The Toyota HiAce is the backbone of Nigerian corporate mobility. Compact enough to navigate busy city centres yet spacious enough to comfortably seat 14 passengers, it is the definitive choice for daily staff movement, quick airport transfers, and short intercity routes. It balances supreme reliability with cost-effectiveness without compromising on passenger safety.',
@@ -18,7 +18,7 @@ export const vehicles: Vehicle[] = [
     airConditioning: 'Dual-Zone Air Conditioning',
     recommendedFor: ['Corporate Staff Transportation', 'Airport Transfers', 'Short Excursions'],
     gallery: [
-      '/vehicles/hiace.jpg'
+      NETS_ASSETS.vehicles.hiace
     ]
   },
   {
@@ -28,7 +28,7 @@ export const vehicles: Vehicle[] = [
     capacity: 30,
     category: 'Executive',
     bestFor: 'Corporate Events · School Runs · Group Travel',
-    imageUrl: '/vehicles/coaster.jpg',
+    imageUrl: NETS_ASSETS.vehicles.coaster,
     features: ['Air Conditioning', 'Reclining Seats', 'Professional Driver', 'GPS Tracked'],
     available: true,
     editorialStory: 'The benchmark for medium-scale group transportation. The Toyota Coaster delivers an executive travel experience for up to 30 passengers. With elevated seating, panoramic windows, and robust air conditioning designed for the Nigerian climate, it is the preferred vehicle for school fleets, factory staff, and corporate event shuttles.',
@@ -37,7 +37,7 @@ export const vehicles: Vehicle[] = [
     airConditioning: 'High-Capacity Climate Control',
     recommendedFor: ['Corporate Staff Transportation', 'School Excursions', 'Weddings', 'Conferences'],
     gallery: [
-      '/vehicles/coaster.jpg'
+      NETS_ASSETS.vehicles.coaster
     ]
   },
   {
@@ -47,7 +47,7 @@ export const vehicles: Vehicle[] = [
     capacity: 4,
     category: 'Luxury',
     bestFor: 'VIP Transport · Executive Travel · Airport Pickups',
-    imageUrl: '/vehicles/suv.png',
+    imageUrl: NETS_ASSETS.vehicles.suv,
     features: ['Leather Interior', 'Air Conditioning', 'Professional Driver', 'Privacy Glass'],
     available: true,
     editorialStory: 'Commanding presence meets unparalleled comfort. Our Executive SUVs are reserved for VIPs, C-suite executives, and high-profile delegates requiring secure, discreet, and deeply comfortable transportation. With premium leather interiors, advanced sound insulation, and privacy glass, it provides a quiet sanctuary on the move.',
@@ -56,7 +56,7 @@ export const vehicles: Vehicle[] = [
     airConditioning: 'Multi-Zone Automatic Climate Control',
     recommendedFor: ['VIP Transport', 'Airport Pickups', 'Executive Travel', 'Weddings'],
     gallery: [
-      '/vehicles/suv.png'
+      NETS_ASSETS.vehicles.suv
     ]
   },
 
@@ -67,7 +67,7 @@ export const vehicles: Vehicle[] = [
     capacity: 3,
     category: 'Luxury',
     bestFor: 'VIP Transport · Executive Travel',
-    imageUrl: '/vehicles/Sedan.jpeg',
+    imageUrl: NETS_ASSETS.vehicles.sedan,
     features: ['Leather Interior', 'Air Conditioning', 'Professional Driver', 'Privacy Glass'],
     available: true,
     editorialStory: 'Sleek and discreet transportation for executives and VIPs.',
@@ -75,6 +75,6 @@ export const vehicles: Vehicle[] = [
     luggageSpace: 'Standard',
     airConditioning: 'Multi-Zone Automatic Climate Control',
     recommendedFor: ['VIP Transport', 'Airport Pickups'],
-    gallery: ['/vehicles/Sedan.jpeg']
+    gallery: [NETS_ASSETS.vehicles.sedan]
   }
 ]

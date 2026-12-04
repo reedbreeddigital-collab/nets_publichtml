@@ -1,4 +1,5 @@
 import type { Service } from '@/types'
+import { NETS_ASSETS } from '@/config/assets'
 
 export const services: Service[] = [
   {
@@ -8,7 +9,7 @@ export const services: Service[] = [
     shortDescription: 'Premium chauffeur-driven bus hire for organisations, events and private groups. Our flagship service.',
     description: 'New Era Transport Services provides end-to-end bus rental solutions for corporate transport, airport transfers, private events, schools, and executive travel. Every booking includes a professional driver, GPS tracking, and 24/7 support.',
     isPrimary: true,
-    imageUrl: '/vehicles/coaster.jpg',
+    imageUrl: NETS_ASSETS.vehicles.coaster,
     icon: 'bus',
   },
   {
@@ -28,7 +29,7 @@ export const services: Service[] = [
     shortDescription: 'Executive vehicles and chauffeur services for corporate travellers.',
     description: 'From executive sedans to full-size SUVs, our car rental fleet serves corporate clients requiring premium, reliable transportation.',
     isPrimary: false,
-    imageUrl: '/vehicles/hiace.jpg',
+    imageUrl: NETS_ASSETS.vehicles.hiace,
     icon: 'car',
   },
   {

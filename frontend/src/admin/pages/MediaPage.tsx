@@ -6,6 +6,7 @@ import { Upload, Eye, Trash2, Star, Check } from 'lucide-react'
 import { useAdminStore } from '../store/useAdminStore'
 import { vehicleService } from '../../services/vehicleService'
 import { adminService } from '../services/adminService'
+import { cloudinaryService } from '../../services/cloudinaryService'
 import { Vehicle } from '../../types'
 
 export function MediaPage() {
@@ -13,8 +14,10 @@ export function MediaPage() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([])
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('')
   const [preview, setPreview] = useState<string | null>(null)
+  const [pendingFile, setPendingFile] = useState<File | null>(null)
   const [saving, setSaving] = useState(false)
   const [savedSuccess, setSavedSuccess] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
   const loadVehicles = () => {
@@ -37,30 +40,44 @@ export function MediaPage() {
   const handleApplyImage = async (newUrl: string) => {
     if (!vehicle) return
     setSaving(true)
-    const success = await adminService.saveVehicle({
-      id: vehicle.id,
-      name: vehicle.name,
-      slug: vehicle.slug,
-      category: vehicle.category,
-      capacity: vehicle.capacity,
-      imageUrl: newUrl,
-      available: vehicle.available,
-    }, true)
+    setUploadError(null)
+    let finalUrl = newUrl
+    try {
+      if (pendingFile) {
+        const uploaded = await cloudinaryService.uploadImage(pendingFile, { folder: 'nets_assets/vehicles' })
+        finalUrl = uploaded.secure_url
+      }
+      const success = await adminService.saveVehicle({
+        id: vehicle.id,
+        name: vehicle.name,
+        slug: vehicle.slug,
+        category: vehicle.category,
+        capacity: vehicle.capacity,
+        imageUrl: finalUrl,
+        available: vehicle.available,
+      }, true)
 
-    if (success) {
-      setSavedSuccess(true)
-      setTimeout(() => setSavedSuccess(false), 3000)
-      loadVehicles()
-      setPreview(null)
+      if (success) {
+        setSavedSuccess(true)
+        setTimeout(() => setSavedSuccess(false), 3000)
+        loadVehicles()
+        setPreview(null)
+        setPendingFile(null)
+      }
+    } catch (err: any) {
+      setUploadError(err?.message || 'Failed to upload image to Cloudinary')
+    } finally {
+      setSaving(false)
     }
-    setSaving(false)
   }
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file || !vehicle) return
     const url = URL.createObjectURL(file)
+    setPendingFile(file)
     setPreview(url)
+    setUploadError(null)
     e.target.value = ''
   }
 
@@ -131,7 +148,9 @@ export function MediaPage() {
                   const file = e.dataTransfer.files[0]
                   if (file && vehicle) {
                     const url = URL.createObjectURL(file)
+                    setPendingFile(file)
                     setPreview(url)
+                    setUploadError(null)
                   }
                 }}>
                 <Upload size={24} color="var(--adm-text-3)" style={{ marginBottom: '0.75rem' }} />
@@ -140,18 +159,24 @@ export function MediaPage() {
                 <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleUpload} />
               </div>
 
+              {uploadError && (
+                <div className="admin-alert admin-alert-danger" style={{ marginTop: '1rem', color: '#DC2626', fontSize: 13 }}>
+                  {uploadError}
+                </div>
+              )}
+
               {savedSuccess && (
                 <div className="admin-alert admin-alert-success" style={{ marginTop: '1rem' }}>
-                  <Check size={14} /> Primary image updated successfully in database.
+                  <Check size={14} /> Primary image uploaded to Cloudinary and updated in database.
                 </div>
               )}
 
               {preview && (
                 <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem' }}>
                   <button className="admin-btn admin-btn-primary" disabled={saving} onClick={() => handleApplyImage(preview)}>
-                    {saving ? 'Saving to Database…' : 'Apply Image'}
+                    {saving ? 'Uploading to Cloudinary…' : 'Upload & Apply Image'}
                   </button>
-                  <button className="admin-btn admin-btn-ghost" disabled={saving} onClick={() => setPreview(null)}>Cancel</button>
+                  <button className="admin-btn admin-btn-ghost" disabled={saving} onClick={() => { setPreview(null); setPendingFile(null) }}>Cancel</button>
                 </div>
               )}
             </div>

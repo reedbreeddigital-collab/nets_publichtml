@@ -6,6 +6,7 @@ import { VehicleCard } from '../components/fleet/VehicleCard'
 import { VehicleFilter } from '../components/fleet/VehicleFilter'
 import { CompareDrawer } from '../components/fleet/CompareDrawer'
 import { staggerContainer, staggerItem } from '../lib/motion'
+import { NETS_ASSETS } from '../config/assets'
 
 export function FleetPage() {
   const [vehicleList, setVehicleList] = useState<Vehicle[]>([])
@@ -58,7 +59,7 @@ export function FleetPage() {
       >
         <div aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
           <img
-            src="/vehicles/coaster.jpg"
+            src={NETS_ASSETS.vehicles.coaster}
             alt=""
             style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.2 }}
           />

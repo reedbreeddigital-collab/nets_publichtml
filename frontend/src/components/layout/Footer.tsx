@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { NETS_ASSETS } from '@/config/assets'
 
 const footerSections = [
   {
@@ -45,7 +46,7 @@ export function Footer() {
           {/* Brand */}
           <div style={{ gridColumn: 'span 12' }} className="lg:col-span-4">
             <Link to="/" style={{ display: 'inline-block', marginBottom: '1.5rem', transition: 'opacity 0.2s ease' }} onMouseEnter={e => e.currentTarget.style.opacity = '0.8'} onMouseLeave={e => e.currentTarget.style.opacity = '1'}>
-              <img src="/logo-white-final.png" alt="New Era Transport Services Logo" style={{ height: '56px', width: 'auto', objectFit: 'contain' }} />
+              <img src={NETS_ASSETS.branding.logoWhite} alt="New Era Transport Services Logo" style={{ height: '56px', width: 'auto', objectFit: 'contain' }} />
             </Link>
             <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.875rem', lineHeight: 1.6, marginBottom: '2rem' }}>
               Nigeria's trusted transportation partner delivering premium bus rental, executive travel, airport transfers and mobility solutions.

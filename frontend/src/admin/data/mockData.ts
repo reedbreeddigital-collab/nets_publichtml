@@ -6,6 +6,7 @@
 // ============================================================================
 
 import type { AdminQuote, AdminBooking, AdminCustomer, AdminDriver, AdminUser, AdminVehicle, ActivityLogEntry, Promotion } from '../store/useAdminStore'
+import { NETS_ASSETS } from '../../config/assets'
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 const now = new Date()
@@ -25,31 +26,31 @@ export const mockDrivers: AdminDriver[] = [
 export const mockAdminVehicles: AdminVehicle[] = [
   {
     id: 'hiace', name: 'Toyota HiAce', slug: 'toyota-hiace', capacity: 14, category: 'Standard',
-    imageUrl: '/vehicles/hiace.jpg', registrationNumber: 'LAG-234-KJA', insuranceExpiry: daysFromNow(180),
+    imageUrl: NETS_ASSETS.vehicles.hiace, registrationNumber: 'LAG-234-KJA', insuranceExpiry: daysFromNow(180),
     maintenanceStatus: 'ok', available: true, visible: true, pricingCategory: 'hiace',
     features: ['Air Conditioning', 'Tinted Windows', 'Professional Driver', 'GPS Tracked'],
   },
   {
     id: 'coaster', name: 'Toyota Coaster', slug: 'toyota-coaster', capacity: 30, category: 'Executive',
-    imageUrl: '/vehicles/coaster.jpg', registrationNumber: 'LAG-456-MNA', insuranceExpiry: daysFromNow(95),
+    imageUrl: NETS_ASSETS.vehicles.coaster, registrationNumber: 'LAG-456-MNA', insuranceExpiry: daysFromNow(95),
     maintenanceStatus: 'ok', available: true, visible: true, pricingCategory: 'coaster',
     features: ['Air Conditioning', 'Reclining Seats', 'Professional Driver', 'GPS Tracked'],
   },
   {
     id: 'midibus-18', name: '18-Seater Executive Shuttle', slug: '18-seater-shuttle', capacity: 18, category: 'Executive',
-    imageUrl: '/vehicles/hiace.jpg', registrationNumber: 'LAG-789-PQR', insuranceExpiry: daysFromNow(45),
+    imageUrl: NETS_ASSETS.vehicles.hiace, registrationNumber: 'LAG-789-PQR', insuranceExpiry: daysFromNow(45),
     maintenanceStatus: 'service-due', available: true, visible: true, pricingCategory: 'hiace',
     features: ['Air Conditioning', 'USB Charging', 'Professional Driver', 'GPS Tracked'],
   },
   {
     id: 'suv', name: 'Executive SUV', slug: 'executive-suv', capacity: 4, category: 'Luxury',
-    imageUrl: '/vehicles/Sedan.jpeg', registrationNumber: 'LAG-345-VWX', insuranceExpiry: daysFromNow(330),
+    imageUrl: NETS_ASSETS.vehicles.suv, registrationNumber: 'LAG-345-VWX', insuranceExpiry: daysFromNow(330),
     maintenanceStatus: 'ok', available: true, visible: true, pricingCategory: 'hiace',
     features: ['Leather Interior', 'Air Conditioning', 'Professional Driver', 'Privacy Glass'],
   },
   {
     id: 'sedan', name: 'Executive Sedan', slug: 'executive-sedan', capacity: 3, category: 'Luxury',
-    imageUrl: '/vehicles/hiace.jpg', registrationNumber: 'ABJ-678-YZA', insuranceExpiry: daysFromNow(150),
+    imageUrl: NETS_ASSETS.vehicles.sedan, registrationNumber: 'ABJ-678-YZA', insuranceExpiry: daysFromNow(150),
     maintenanceStatus: 'ok', available: true, visible: true, pricingCategory: 'hiace',
     features: ['Premium Leather', 'Air Conditioning', 'Professional Chauffeur', 'GPS Tracked'],
   },

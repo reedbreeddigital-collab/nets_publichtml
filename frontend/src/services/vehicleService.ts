@@ -1,35 +1,32 @@
 import { API_URL } from '../config/api'
+import { NETS_ASSETS, resolveNetsAssetUrl } from '../config/assets'
 import { Vehicle } from '../types'
 import { vehicles as fallbackVehicles } from '../data/vehicles'
 
 export class VehicleService {
   /**
-   * Normalize vehicle image paths (e.g. fix /images/vehicles/suv.jpg -> /vehicles/suv.png)
+   * Normalize vehicle image paths to mounted Cloudinary CDN URLs.
    */
   private normalizeVehicle(v: Vehicle): Vehicle {
-    let img = v.imageUrl || ''
-    if (img.includes('suv.jpg')) {
-      img = img.replace('suv.jpg', 'suv.png')
-    }
-    // Force new imagery if the backend still returns the old suv.png placeholder for these models
-    if (img.includes('suv.png')) {
-      if (v.slug.includes('sedan')) img = '/vehicles/Sedan.jpeg'
-      else if (v.slug.includes('sienna')) img = '/vehicles/Sienna.jpeg'
-    }
-    if (img.startsWith('/images/')) {
-      img = img.replace('/images/', '/')
+    let img = resolveNetsAssetUrl(v.imageUrl || '')
+    // Force sedan/sienna imagery if the backend still returns an SUV placeholder for these models
+    if (img.includes('suv.png') || img.includes('/vehicles/suv')) {
+      if (v.slug.includes('sedan')) img = NETS_ASSETS.vehicles.sedan
+      else if (v.slug.includes('sienna')) img = NETS_ASSETS.vehicles.sienna
     }
 
     const fallback = fallbackVehicles.find(
       (fb) => fb.slug === v.slug || fb.id === v.id || fb.slug.toLowerCase() === (v.slug || '').toLowerCase()
     )
 
+    const resolvedImg = img || (fallback ? fallback.imageUrl : NETS_ASSETS.vehicles.sedan)
+
     return {
       ...v,
-      imageUrl: img || (fallback ? fallback.imageUrl : '/vehicles/Sedan.jpeg'),
+      imageUrl: resolvedImg,
       editorialStory: v.editorialStory || (fallback ? fallback.editorialStory : ''),
       recommendedFor: v.recommendedFor || (fallback ? fallback.recommendedFor : []),
-      gallery: v.gallery || (fallback ? fallback.gallery : [img]),
+      gallery: v.gallery ? v.gallery.map(resolveNetsAssetUrl) : (fallback ? fallback.gallery : [resolvedImg]),
     }
   }
 

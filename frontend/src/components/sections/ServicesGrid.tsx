@@ -2,6 +2,7 @@ import React, { useRef } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { services } from '@/data/services'
 import { fadeUp, staggerContainer, staggerItem, slideInLeft } from '@/lib/motion'
+import { NETS_ASSETS } from '@/config/assets'
 
 const serviceIcons: Record<string, React.ReactElement> = {
   bus: (
@@ -85,7 +86,7 @@ export function ServicesGrid() {
             {/* Left — Image */}
             <div style={{ position: 'relative', minHeight: '420px', overflow: 'hidden' }}>
               <img
-                src="/vehicles/coaster.jpg"
+                src={NETS_ASSETS.vehicles.coaster}
                 alt="NETS premium bus rental fleet"
                 style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }}
                 loading="lazy"
