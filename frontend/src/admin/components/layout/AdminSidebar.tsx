@@ -6,7 +6,7 @@ import { useRef, useEffect } from 'react'
 import {
   LayoutDashboard, FileText, CalendarCheck, Users, Truck,
   DollarSign, Megaphone, Image, BarChart3, UserCog,
-  Activity, Settings, LogOut, Newspaper, Edit3, Calculator,
+  Activity, Settings, LogOut, Newspaper, Edit3, Calculator, MapPin,
 } from 'lucide-react'
 import { useAdminStore, type AdminQuote } from '../../store/useAdminStore'
 
@@ -29,6 +29,7 @@ const operationsItems: SidebarNavItem[] = [
   { to: '/admin/bookings', label: 'Bookings', shortLabel: 'Bookings', icon: CalendarCheck },
   { to: '/admin/customers', label: 'Customers', shortLabel: 'Clients', icon: Users },
   { to: '/admin/calculator', label: 'Distance Calculator', shortLabel: 'Distance', icon: Calculator },
+  { to: '/admin/route-surveys', label: 'Route Surveys', shortLabel: 'Surveys', icon: MapPin },
 ]
 
 const contentItems: SidebarNavItem[] = [

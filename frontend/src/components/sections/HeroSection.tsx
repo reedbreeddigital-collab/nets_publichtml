@@ -173,9 +173,6 @@ export function HeroSection() {
             <button onClick={() => document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' })} className="btn btn-red btn-lg">
               Get Instant Quote
             </button>
-            <Link to="/shuttles" className="btn btn-outline-white btn-lg">
-              Book a Shuttle
-            </Link>
             <button onClick={handlePlanJourneyClick} className="btn btn-outline-white btn-lg">
               Plan Your Journey
             </button>

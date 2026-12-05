@@ -36,6 +36,7 @@ func main() {
 	pricingHandler := handlers.NewPricingHandler()
 	settingsHandler := handlers.NewSettingsHandler()
 	blogHandler := handlers.NewBlogHandler(cfg)
+	routeSurveyHandler := handlers.NewRouteSurveyHandler()
 
 	// Root Route & Dynamic Sub-routes
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -152,6 +153,15 @@ func main() {
 			case http.MethodDelete:
 				blogHandler.DeleteTag(w, r, id)
 			default:
+				response.Error(w, http.StatusMethodNotAllowed, "Method not allowed")
+			}
+			return
+		}
+
+		if strings.HasPrefix(path, "/api/v1/route-surveys/") {
+			if r.Method == http.MethodDelete {
+				routeSurveyHandler.Delete(w, r)
+			} else {
 				response.Error(w, http.StatusMethodNotAllowed, "Method not allowed")
 			}
 			return
@@ -358,6 +368,29 @@ func main() {
 			blogHandler.GetImages(w, r)
 		case http.MethodDelete, http.MethodPost:
 			blogHandler.DeleteImage(w, r)
+		default:
+			response.Error(w, http.StatusMethodNotAllowed, "Method not allowed")
+		}
+	})
+
+	// Corporate Staff Route Survey & Branch Directory Routes
+	mux.HandleFunc("/api/v1/corporate-branches", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			routeSurveyHandler.ListBranches(w, r)
+		case http.MethodPost:
+			routeSurveyHandler.CreateBranch(w, r)
+		default:
+			response.Error(w, http.StatusMethodNotAllowed, "Method not allowed")
+		}
+	})
+
+	mux.HandleFunc("/api/v1/route-surveys", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			routeSurveyHandler.Index(w, r)
+		case http.MethodPost:
+			routeSurveyHandler.Store(w, r)
 		default:
 			response.Error(w, http.StatusMethodNotAllowed, "Method not allowed")
 		}

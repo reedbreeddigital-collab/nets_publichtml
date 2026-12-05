@@ -5,7 +5,7 @@ import { useJourneyStore } from '../../store/useJourneyStore'
 import { NETS_ASSETS } from '../../config/assets'
 
 const desktopNavLinks = [
-  { label: 'Book Shuttle', href: '/shuttles',  isHash: false },
+  { label: 'Corporate',    href: '/corporate', isHash: false },
   { label: 'Services',     href: '/#services', isHash: true },
   { label: 'Fleet',        href: '/fleet',     isHash: false },
   { label: 'Blog',         href: '/blog',      isHash: false },
@@ -14,7 +14,7 @@ const desktopNavLinks = [
 ]
 
 const mobileNavLinks = [
-  { label: 'Book Shuttle',      href: '/shuttles',  isHash: false },
+  { label: 'Corporate Portal',  href: '/corporate', isHash: false },
   { label: 'Services',          href: '/#services', isHash: true },
   { label: 'Fleet',             href: '/fleet',     isHash: false },
   { label: 'Blog',              href: '/blog',      isHash: false },
@@ -87,9 +87,6 @@ export function Navigation() {
 
           {/* Desktop actions */}
           <div style={{ alignItems: 'center', gap: '1.25rem' }} className="nav-desktop-actions">
-            <a href="tel:+2349167919439" style={{ fontSize: '0.8125rem', color: 'rgba(255,255,255,0.6)', fontWeight: 500 }}>
-              +234 916 791 9439
-            </a>
             <a href="https://wa.me/2349167919439" target="_blank" rel="noopener noreferrer" className="btn btn-red btn-sm">Contact Sales</a>
           </div>
 

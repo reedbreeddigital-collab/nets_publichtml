@@ -4,6 +4,8 @@ import { Navigation } from './components/layout/Navigation'
 import { Footer } from './components/layout/Footer'
 import { HomePage } from './pages/HomePage'
 import { FleetPage } from './pages/FleetPage'
+import { CorporatePage } from './pages/CorporatePage'
+import { CorporateRouteSurveyPage } from './pages/CorporateRouteSurveyPage'
 import { VehicleDetailPage } from './pages/VehicleDetailPage'
 import { JourneyPlannerPage } from './pages/JourneyPlannerPage'
 
@@ -101,6 +103,8 @@ function AppContent() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/fleet" element={<FleetPage />} />
+          <Route path="/corporate" element={<CorporatePage />} />
+          <Route path="/corporates/route_survey" element={<CorporateRouteSurveyPage />} />
           <Route path="/fleet/:vehicleSlug" element={<VehicleDetailPage />} />
           <Route path="/plan" element={<JourneyPlannerPage />} />
 

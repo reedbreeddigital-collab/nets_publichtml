@@ -54,6 +54,13 @@ func InitDB(cfg *config.Config) (*gorm.DB, error) {
 }
 
 func AutoMigrate(db *gorm.DB) error {
+	// Ensure new corporate route survey tables exist even on pre-initialized databases
+	if !db.Migrator().HasTable(&models.CorporateBranch{}) || !db.Migrator().HasTable(&models.StaffRouteSurvey{}) {
+		if err := db.AutoMigrate(&models.CorporateBranch{}, &models.StaffRouteSurvey{}); err != nil {
+			log.Printf("⚠️ Route survey AutoMigrate warning: %v", err)
+		}
+	}
+
 	// Skip expensive column-by-column introspection over remote cloud connections if tables already exist
 	if db.Migrator().HasTable(&models.Lead{}) && db.Migrator().HasTable(&models.BlogPost{}) {
 		log.Println("✅ PostgreSQL schema already initialized; skipping full AutoMigrate introspection.")
@@ -75,6 +82,8 @@ func AutoMigrate(db *gorm.DB) error {
 		&models.BlogPostTag{},
 		&models.BlogComment{},
 		&models.NewsletterSubscriber{},
+		&models.CorporateBranch{},
+		&models.StaffRouteSurvey{},
 	)
 	if err != nil {
 		return fmt.Errorf("failed GORM auto migration: %w", err)

@@ -131,3 +131,36 @@ type CloserStat struct {
 	AvgCloseTimeSec    int64   `json:"avgCloseTimeSec"`
 	TotalRevenue       float64 `json:"totalRevenue"`
 }
+
+type CorporateBranch struct {
+	ID            uint      `json:"id" gorm:"primaryKey;autoIncrement"`
+	CompanyName   string    `json:"companyName" gorm:"index;type:varchar(255);not null"`
+	BranchName    string    `json:"branchName" gorm:"type:varchar(255);not null"`
+	BranchAddress string    `json:"branchAddress" gorm:"type:varchar(500);not null"`
+	BranchLat     float64   `json:"branchLat"`
+	BranchLng     float64   `json:"branchLng"`
+	CreatedAt     time.Time `json:"createdAt"`
+	UpdatedAt     time.Time `json:"updatedAt"`
+}
+
+type StaffRouteSurvey struct {
+	ID            uint      `json:"id" gorm:"primaryKey;autoIncrement"`
+	SurveyRef     string    `json:"surveyRef" gorm:"uniqueIndex;type:varchar(64);not null"`
+	CompanyName   string    `json:"companyName" gorm:"index;type:varchar(255);not null"`
+	BranchName    string    `json:"branchName" gorm:"type:varchar(255)"`
+	BranchAddress string    `json:"branchAddress" gorm:"type:varchar(500);not null"`
+	BranchLat     float64   `json:"branchLat"`
+	BranchLng     float64   `json:"branchLng"`
+	HouseAddress  string    `json:"houseAddress" gorm:"type:varchar(500);not null"`
+	HouseLat      float64   `json:"houseLat"`
+	HouseLng      float64   `json:"houseLng"`
+	StaffName     string    `json:"staffName" gorm:"type:varchar(255);not null"`
+	StaffEmail    string    `json:"staffEmail" gorm:"type:varchar(255)"`
+	StaffPhone    string    `json:"staffPhone" gorm:"type:varchar(64)"`
+	Department    string    `json:"department" gorm:"type:varchar(255)"`
+	ShiftWindow   string    `json:"shiftWindow" gorm:"type:varchar(128)"`
+	ReturnTime    string    `json:"returnTime" gorm:"type:varchar(128)"`
+	Notes         string    `json:"notes" gorm:"type:text"`
+	CreatedAt     time.Time `json:"createdAt"`
+	UpdatedAt     time.Time `json:"updatedAt"`
+}

@@ -6,9 +6,9 @@ const footerSections = [
     title: 'Services',
     links: [
       { label: 'Bus Rental',                href: '#' },
-      { label: 'Corporate Transport',        href: '#' },
+      { label: 'Corporate Transport',        href: '/corporate', isRoute: true },
       { label: 'Car Rental',                 href: '#' },
-      { label: 'Fleet Management',           href: '#' },
+      { label: 'Driver Outsourcing',         href: '/corporate#outsourcing', isRoute: true },
       { label: 'Parcel Delivery',            href: '#' },
     ],
   },
