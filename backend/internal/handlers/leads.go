@@ -457,9 +457,32 @@ func (h *LeadHandler) Index(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// findLeadByIDOrRef looks up a lead by numeric primary key ID (only when idOrRef
+// parses as an unsigned integer, preventing PostgreSQL SQLSTATE 22P02 type errors)
+// or by lead_reference (exact match first, then case-insensitive fallback).
+func findLeadByIDOrRef(db *gorm.DB, idOrRef string) (models.Lead, error) {
+	var lead models.Lead
+	clean := strings.Trim(strings.TrimSpace(idOrRef), "/")
+	if db == nil || clean == "" {
+		return lead, gorm.ErrRecordNotFound
+	}
+
+	if numericID, err := strconv.ParseUint(clean, 10, 64); err == nil {
+		err = db.Where("id = ? OR lead_reference = ?", numericID, clean).First(&lead).Error
+		return lead, err
+	}
+
+	if err := db.Where("lead_reference = ?", clean).First(&lead).Error; err == nil {
+		return lead, nil
+	}
+
+	err := db.Where("LOWER(lead_reference) = LOWER(?)", clean).First(&lead).Error
+	return lead, err
+}
+
 // Show GET /api/v1/leads/{id}
 func (h *LeadHandler) Show(w http.ResponseWriter, r *http.Request) {
-	idStr := strings.TrimPrefix(r.URL.Path, "/api/v1/leads/")
+	idStr := strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/v1/leads/"), "/")
 
 	db := database.DB
 	if db == nil || idStr == "" {
@@ -467,8 +490,8 @@ func (h *LeadHandler) Show(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var lead models.Lead
-	if err := db.Where("id = ? OR lead_reference = ?", idStr, idStr).First(&lead).Error; err != nil {
+	lead, err := findLeadByIDOrRef(db, idStr)
+	if err != nil {
 		response.Error(w, http.StatusNotFound, "Lead not found.")
 		return
 	}
@@ -487,7 +510,7 @@ func (h *LeadHandler) Show(w http.ResponseWriter, r *http.Request) {
 
 // Update PUT /api/v1/leads/{id}
 func (h *LeadHandler) Update(w http.ResponseWriter, r *http.Request) {
-	idStr := strings.TrimPrefix(r.URL.Path, "/api/v1/leads/")
+	idStr := strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/v1/leads/"), "/")
 
 	db := database.DB
 	if db == nil || idStr == "" {
@@ -518,8 +541,8 @@ func (h *LeadHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var lead models.Lead
-	if err := db.Where("id = ? OR lead_reference = ?", idStr, idStr).First(&lead).Error; err != nil {
+	lead, err := findLeadByIDOrRef(db, idStr)
+	if err != nil {
 		response.Error(w, http.StatusNotFound, "Lead not found.")
 		return
 	}
@@ -765,7 +788,7 @@ func (h *LeadHandler) Update(w http.ResponseWriter, r *http.Request) {
 
 // Delete DELETE /api/v1/leads/{id}
 func (h *LeadHandler) Delete(w http.ResponseWriter, r *http.Request) {
-	idStr := strings.TrimPrefix(r.URL.Path, "/api/v1/leads/")
+	idStr := strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/v1/leads/"), "/")
 
 	db := database.DB
 	if db == nil || idStr == "" {
@@ -773,8 +796,8 @@ func (h *LeadHandler) Delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var lead models.Lead
-	if err := db.Where("id = ? OR lead_reference = ?", idStr, idStr).First(&lead).Error; err != nil {
+	lead, err := findLeadByIDOrRef(db, idStr)
+	if err != nil {
 		response.Error(w, http.StatusNotFound, "Lead not found.")
 		return
 	}

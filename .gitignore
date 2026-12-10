@@ -33,3 +33,6 @@ backend/server
 backend/tmp/
 *.sql
 *.sql.gz
+
+# Proposals
+proposals/

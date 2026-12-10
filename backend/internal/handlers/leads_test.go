@@ -261,3 +261,50 @@ func TestFindActiveDealCloser_MultipleDeals_Sequence(t *testing.T) {
 		t.Fatalf("expected most recent open deal with Closer B to be bonded, got %q", assigned)
 	}
 }
+
+func TestFindLeadByIDOrRef(t *testing.T) {
+	db := setupTestDB(t)
+
+	created := models.Lead{
+		LeadReference: "NETS-027431",
+		CustomerName:  "Test Customer",
+		CustomerEmail: "test@example.com",
+		Status:        "pending",
+		CrmStatus:     "New Lead",
+	}
+	if err := db.Create(&created).Error; err != nil {
+		t.Fatalf("failed to create test lead: %v", err)
+	}
+
+	// Lookup by exact lead_reference
+	byRef, err := findLeadByIDOrRef(db, "NETS-027431")
+	if err != nil {
+		t.Fatalf("expected lookup by lead_reference to succeed, got error: %v", err)
+	}
+	if byRef.ID != created.ID || byRef.LeadReference != "NETS-027431" {
+		t.Fatalf("unexpected lead returned: %+v", byRef)
+	}
+
+	// Lookup by lowercase lead_reference and trailing slash
+	byLowerRef, err := findLeadByIDOrRef(db, "nets-027431/")
+	if err != nil {
+		t.Fatalf("expected case-insensitive lookup with trailing slash to succeed, got error: %v", err)
+	}
+	if byLowerRef.ID != created.ID {
+		t.Fatalf("expected ID %d, got %d", created.ID, byLowerRef.ID)
+	}
+
+	// Lookup by numeric ID string
+	byID, err := findLeadByIDOrRef(db, "1")
+	if err != nil {
+		t.Fatalf("expected lookup by numeric ID to succeed, got error: %v", err)
+	}
+	if byID.LeadReference != "NETS-027431" {
+		t.Fatalf("expected NETS-027431, got %q", byID.LeadReference)
+	}
+
+	// Non-existent reference returns error
+	if _, err := findLeadByIDOrRef(db, "NETS-999999"); err == nil {
+		t.Fatalf("expected error for non-existent lead reference")
+	}
+}
