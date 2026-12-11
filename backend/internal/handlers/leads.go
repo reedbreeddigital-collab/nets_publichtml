@@ -22,6 +22,15 @@ import (
 // and subsequent requests from the customer enter round-robin rotation.
 const OpenDealBondLookbackDays = 60
 
+// InvalidLeadRetention is how long leads marked as invalid are retained before auto-deletion.
+const InvalidLeadRetention = 6 * time.Hour
+
+// IsLeadInvalidStatus returns true when either status or crmStatus indicates an invalid lead.
+func IsLeadInvalidStatus(status, crmStatus string) bool {
+	return strings.EqualFold(strings.TrimSpace(crmStatus), "invalid") ||
+		strings.EqualFold(strings.TrimSpace(status), "invalid")
+}
+
 // IsLeadClosed checks if a lead represents a closed/finalized/won deal.
 func IsLeadClosed(l *models.Lead) bool {
 	if l == nil {
@@ -300,7 +309,11 @@ func (h *LeadHandler) Store(w http.ResponseWriter, r *http.Request) {
 			zeroSec := int64(0)
 			lead.CloseTimeSec = &zeroSec
 		}
-		
+		if IsLeadInvalidStatus(lead.Status, lead.CrmStatus) {
+			now := time.Now()
+			lead.InvalidAt = &now
+		}
+
 		var existingRef models.Lead
 		if err := db.Where("lead_reference = ?", ref).First(&existingRef).Error; err == nil {
 			// Update existing lead record rather than failing on duplicate key
@@ -346,6 +359,14 @@ func (h *LeadHandler) Store(w http.ResponseWriter, r *http.Request) {
 				existingRef.ClosedAt = &now
 				zeroSec := int64(0)
 				existingRef.CloseTimeSec = &zeroSec
+			}
+			if IsLeadInvalidStatus(existingRef.Status, existingRef.CrmStatus) {
+				if existingRef.InvalidAt == nil {
+					now := time.Now()
+					existingRef.InvalidAt = &now
+				}
+			} else {
+				existingRef.InvalidAt = nil
 			}
 
 			if err := db.Save(&existingRef).Error; err != nil {
@@ -613,6 +634,18 @@ func (h *LeadHandler) Update(w http.ResponseWriter, r *http.Request) {
 		updates["crm_status"] = "Won & Paid"
 	}
 
+	// Track when a lead is marked invalid (for 6-hour auto-deletion) and clear if restored.
+	if IsLeadInvalidStatus(lead.Status, lead.CrmStatus) {
+		if lead.InvalidAt == nil {
+			now := time.Now()
+			lead.InvalidAt = &now
+			updates["invalid_at"] = now
+		}
+	} else if lead.InvalidAt != nil {
+		lead.InvalidAt = nil
+		updates["invalid_at"] = gorm.Expr("NULL")
+	}
+
 	if body.AssignedTo != nil {
 		targetCloser := *body.AssignedTo
 		if targetCloser == "auto" || targetCloser == "round-robin" {
@@ -843,6 +876,41 @@ func (h *LeadHandler) AutoAssignUnassigned(w http.ResponseWriter, r *http.Reques
 	response.JSON(w, http.StatusOK, map[string]interface{}{
 		"message":       fmt.Sprintf("Successfully auto-assigned %d leads", assignedCount),
 		"assignedCount": assignedCount,
+	})
+}
+
+// CleanupInvalidLeads permanently deletes leads marked invalid whose invalidation
+// timestamp (falling back to updated_at for legacy records) is at least maxAge old.
+func CleanupInvalidLeads(db *gorm.DB, maxAge time.Duration) (int64, error) {
+	if db == nil {
+		return 0, fmt.Errorf("database unavailable")
+	}
+
+	cutoff := time.Now().Add(-maxAge)
+	res := db.Where(
+		"(LOWER(crm_status) = ? OR LOWER(status) = ?) AND COALESCE(invalid_at, updated_at) <= ?",
+		"invalid", "invalid", cutoff,
+	).Delete(&models.Lead{})
+	return res.RowsAffected, res.Error
+}
+
+// CleanupInvalid POST /api/v1/leads/cleanup-invalid
+func (h *LeadHandler) CleanupInvalid(w http.ResponseWriter, r *http.Request) {
+	db := database.DB
+	if db == nil {
+		response.Error(w, http.StatusInternalServerError, "Database connection unavailable")
+		return
+	}
+
+	deleted, err := CleanupInvalidLeads(db, InvalidLeadRetention)
+	if err != nil {
+		response.Error(w, http.StatusInternalServerError, fmt.Sprintf("Failed to cleanup invalid leads: %v", err))
+		return
+	}
+
+	response.JSON(w, http.StatusOK, map[string]interface{}{
+		"message":      fmt.Sprintf("Deleted %d expired invalid lead(s)", deleted),
+		"deletedCount": deleted,
 	})
 }
 

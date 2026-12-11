@@ -26,6 +26,7 @@ type Lead struct {
 	ResponseTimeSec        *int64     `json:"responseTimeSec,omitempty"`
 	ClosedAt               *time.Time `json:"closedAt,omitempty" gorm:"index"`
 	CloseTimeSec           *int64     `json:"closeTimeSec,omitempty"`
+	InvalidAt              *time.Time `json:"invalidAt,omitempty" gorm:"index"`
 	CreatedAt              time.Time  `json:"createdAt"`
 	UpdatedAt              time.Time  `json:"updatedAt"`
 }

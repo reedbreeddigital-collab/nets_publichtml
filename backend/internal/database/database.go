@@ -61,6 +61,15 @@ func AutoMigrate(db *gorm.DB) error {
 		}
 	}
 
+	// Ensure leads.invalid_at column exists even when skipping full AutoMigrate introspection
+	if db.Migrator().HasTable(&models.Lead{}) && !db.Migrator().HasColumn(&models.Lead{}, "invalid_at") {
+		if err := db.Migrator().AddColumn(&models.Lead{}, "InvalidAt"); err != nil {
+			log.Printf("⚠️ Lead invalid_at AutoMigrate warning: %v", err)
+		} else {
+			db.Exec("UPDATE leads SET invalid_at = COALESCE(updated_at, created_at) WHERE (LOWER(crm_status) = 'invalid' OR LOWER(status) = 'invalid') AND invalid_at IS NULL")
+		}
+	}
+
 	// Skip expensive column-by-column introspection over remote cloud connections if tables already exist
 	if db.Migrator().HasTable(&models.Lead{}) && db.Migrator().HasTable(&models.BlogPost{}) {
 		log.Println("✅ PostgreSQL schema already initialized; skipping full AutoMigrate introspection.")

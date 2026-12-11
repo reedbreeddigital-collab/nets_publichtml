@@ -1,11 +1,17 @@
 package main
 
 import (
+	"context"
+	"flag"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 
 	"nets-logistics-backend/internal/config"
+	"nets-logistics-backend/internal/cron"
 	"nets-logistics-backend/internal/database"
 	"nets-logistics-backend/internal/handlers"
 	"nets-logistics-backend/internal/middleware"
@@ -13,15 +19,31 @@ import (
 )
 
 func main() {
+	runCleanupOnly := flag.Bool("cleanup-invalid", false, "Delete leads marked invalid for 6+ hours and exit")
+	flag.Parse()
+
 	cfg := config.LoadConfig()
 
 	log.Printf("🚀 Starting %s in [%s] mode...", cfg.AppName, cfg.Env)
 
 	// Initialize PostgreSQL / DB Connection
-	_, err := database.InitDB(cfg)
+	db, err := database.InitDB(cfg)
 	if err != nil {
 		log.Printf("⚠️ Database warning: %v", err)
 	}
+
+	if *runCleanupOnly {
+		deleted, err := handlers.CleanupInvalidLeads(db, handlers.InvalidLeadRetention)
+		if err != nil {
+			log.Fatalf("❌ Invalid lead cleanup failed: %v", err)
+		}
+		log.Printf("🧹 Deleted %d expired invalid lead(s).", deleted)
+		return
+	}
+
+	cronCtx, stopCron := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stopCron()
+	cron.StartInvalidLeadCleanupCron(cronCtx, db)
 
 	mux := http.NewServeMux()
 
@@ -53,6 +75,15 @@ func main() {
 		if path == "/api/v1/leads/auto-assign" {
 			if r.Method == http.MethodPost {
 				leadHandler.AutoAssignUnassigned(w, r)
+			} else {
+				response.Error(w, http.StatusMethodNotAllowed, "Method not allowed")
+			}
+			return
+		}
+
+		if path == "/api/v1/leads/cleanup-invalid" {
+			if r.Method == http.MethodPost {
+				leadHandler.CleanupInvalid(w, r)
 			} else {
 				response.Error(w, http.StatusMethodNotAllowed, "Method not allowed")
 			}

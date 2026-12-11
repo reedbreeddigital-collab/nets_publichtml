@@ -1,12 +1,16 @@
 package handlers
 
 import (
+	"bytes"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 
+	"nets-logistics-backend/internal/database"
 	"nets-logistics-backend/internal/models"
 )
 
@@ -306,5 +310,155 @@ func TestFindLeadByIDOrRef(t *testing.T) {
 	// Non-existent reference returns error
 	if _, err := findLeadByIDOrRef(db, "NETS-999999"); err == nil {
 		t.Fatalf("expected error for non-existent lead reference")
+	}
+}
+
+func TestIsLeadInvalidStatus(t *testing.T) {
+	if !IsLeadInvalidStatus("pending", "Invalid") {
+		t.Errorf("expected crmStatus 'Invalid' to be invalid")
+	}
+	if !IsLeadInvalidStatus("invalid", "New Lead") {
+		t.Errorf("expected status 'invalid' to be invalid")
+	}
+	if IsLeadInvalidStatus("pending", "Not Interested") {
+		t.Errorf("expected 'Not Interested' not to be invalid")
+	}
+}
+
+func TestCleanupInvalidLeads(t *testing.T) {
+	db := setupTestDB(t)
+	now := time.Now()
+	expiredAt := now.Add(-6*time.Hour - time.Minute)
+	recentAt := now.Add(-5*time.Hour - 50*time.Minute)
+
+	leads := []models.Lead{
+		{
+			LeadReference: "NETS-INV-EXPIRED",
+			CustomerName:  "Expired Invalid",
+			Status:        "pending",
+			CrmStatus:     "Invalid",
+			InvalidAt:     &expiredAt,
+			CreatedAt:     expiredAt.Add(-time.Hour),
+			UpdatedAt:     expiredAt,
+		},
+		{
+			LeadReference: "NETS-INV-LEGACY",
+			CustomerName:  "Legacy Invalid",
+			Status:        "pending",
+			CrmStatus:     "invalid",
+			InvalidAt:     nil,
+			CreatedAt:     expiredAt.Add(-2 * time.Hour),
+			UpdatedAt:     expiredAt,
+		},
+		{
+			LeadReference: "NETS-INV-RECENT",
+			CustomerName:  "Recent Invalid",
+			Status:        "pending",
+			CrmStatus:     "Invalid",
+			InvalidAt:     &recentAt,
+			CreatedAt:     recentAt.Add(-time.Hour),
+			UpdatedAt:     recentAt,
+		},
+		{
+			LeadReference: "NETS-VALID-OLD",
+			CustomerName:  "Valid Old Lead",
+			Status:        "pending",
+			CrmStatus:     "New Lead",
+			CreatedAt:     expiredAt.Add(-24 * time.Hour),
+			UpdatedAt:     expiredAt.Add(-24 * time.Hour),
+		},
+	}
+
+	for i := range leads {
+		if err := db.Create(&leads[i]).Error; err != nil {
+			t.Fatalf("failed to seed lead %s: %v", leads[i].LeadReference, err)
+		}
+	}
+	// Ensure legacy row retains old updated_at (GORM auto-updates UpdatedAt on Create).
+	db.Model(&models.Lead{}).Where("lead_reference = ?", "NETS-INV-LEGACY").UpdateColumn("updated_at", expiredAt)
+
+	deleted, err := CleanupInvalidLeads(db, InvalidLeadRetention)
+	if err != nil {
+		t.Fatalf("CleanupInvalidLeads failed: %v", err)
+	}
+	if deleted != 2 {
+		t.Fatalf("expected 2 expired invalid leads deleted, got %d", deleted)
+	}
+
+	var remaining []models.Lead
+	if err := db.Order("lead_reference ASC").Find(&remaining).Error; err != nil {
+		t.Fatalf("failed to query remaining leads: %v", err)
+	}
+	if len(remaining) != 2 {
+		t.Fatalf("expected 2 remaining leads, got %d", len(remaining))
+	}
+	if remaining[0].LeadReference != "NETS-INV-RECENT" || remaining[1].LeadReference != "NETS-VALID-OLD" {
+		t.Fatalf("unexpected remaining leads: %+v", remaining)
+	}
+}
+
+func TestLeadUpdate_InvalidAtLifecycle(t *testing.T) {
+	db := setupTestDB(t)
+	prevDB := database.DB
+	database.DB = db
+	defer func() { database.DB = prevDB }()
+
+	lead := models.Lead{
+		LeadReference: "NETS-LIFECYCLE-1",
+		CustomerName:  "Test Lifecycle",
+		Status:        "pending",
+		CrmStatus:     "New Lead",
+	}
+	if err := db.Create(&lead).Error; err != nil {
+		t.Fatalf("failed to create lead: %v", err)
+	}
+
+	h := NewLeadHandler()
+
+	// 1. Mark lead as Invalid -> InvalidAt must be populated.
+	req := httptest.NewRequest(http.MethodPut, "/api/v1/leads/NETS-LIFECYCLE-1", bytes.NewBufferString(`{"crmStatus":"Invalid"}`))
+	rec := httptest.NewRecorder()
+	h.Update(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK, got %d: %s", rec.Code, rec.Body.String())
+	}
+
+	var updated models.Lead
+	if err := db.Where("lead_reference = ?", "NETS-LIFECYCLE-1").First(&updated).Error; err != nil {
+		t.Fatalf("failed to reload lead: %v", err)
+	}
+	if updated.InvalidAt == nil {
+		t.Fatalf("expected InvalidAt to be set when crmStatus is Invalid")
+	}
+	firstInvalidAt := *updated.InvalidAt
+
+	// 2. Updating notes while still Invalid preserves original InvalidAt.
+	time.Sleep(10 * time.Millisecond)
+	reqNote := httptest.NewRequest(http.MethodPut, "/api/v1/leads/NETS-LIFECYCLE-1", bytes.NewBufferString(`{"notes":"spam check"}`))
+	recNote := httptest.NewRecorder()
+	h.Update(recNote, reqNote)
+	if recNote.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK on note update, got %d", recNote.Code)
+	}
+	if err := db.Where("lead_reference = ?", "NETS-LIFECYCLE-1").First(&updated).Error; err != nil {
+		t.Fatalf("failed to reload lead: %v", err)
+	}
+	if updated.InvalidAt == nil || !updated.InvalidAt.Equal(firstInvalidAt) {
+		t.Fatalf("expected InvalidAt %v to be preserved on note edit, got %v", firstInvalidAt, updated.InvalidAt)
+	}
+
+	// 3. Restoring lead to Pending Review clears InvalidAt.
+	reqRestore := httptest.NewRequest(http.MethodPut, "/api/v1/leads/NETS-LIFECYCLE-1", bytes.NewBufferString(`{"crmStatus":"Pending Review"}`))
+	recRestore := httptest.NewRecorder()
+	h.Update(recRestore, reqRestore)
+	if recRestore.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK on restore, got %d", recRestore.Code)
+	}
+	var restored models.Lead
+	if err := db.Where("lead_reference = ?", "NETS-LIFECYCLE-1").First(&restored).Error; err != nil {
+		t.Fatalf("failed to reload lead: %v", err)
+	}
+	if restored.InvalidAt != nil {
+		t.Fatalf("expected InvalidAt to be cleared when restored from Invalid, got %v", restored.InvalidAt)
 	}
 }
