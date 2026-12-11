@@ -26,7 +26,12 @@ func InitDB(cfg *config.Config) (*gorm.DB, error) {
 
 	var dialector gorm.Dialector
 	if strings.HasPrefix(dsn, "postgres://") || strings.HasPrefix(dsn, "postgresql://") || cfg.DBDriver == "postgres" || cfg.DBDriver == "postgresql" {
-		dialector = postgres.Open(dsn)
+		// Disable pgx implicit prepared-statement caching so schema changes and
+		// pooled connections (e.g. Neon PgBouncer) never hit SQLSTATE 0A000.
+		dialector = postgres.New(postgres.Config{
+			DSN:                  dsn,
+			PreferSimpleProtocol: true,
+		})
 	} else {
 		dialector = mysql.Open(dsn)
 	}
